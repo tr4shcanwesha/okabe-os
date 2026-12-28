@@ -4,6 +4,7 @@
   ============================================================ */
 const INBOX_READ_KEY = 'okabe.inbox.read';
 const INBOX_IMAGE_FOUND_KEY = 'okabe.inbox.image-found';
+const INBOX_K_WORKSTATION_UNLOCKED_KEY = 'okabe.inbox.k-workstation-unlocked';
 const DEFAULT_INBOX_READ_IDS = ['building-management', 'chem-supply'];
 const inboxMessages = [
   {
@@ -170,6 +171,45 @@ You'd be paranoid too if you knew...
   if(status && activeMailFolder === 'inbox') status.textContent = inboxMessages.length + ' message(s)';
 }
 
+function addKWorkstationUnlockedMessage(forceUnread = true){
+  if(!inboxMessages.some(message => message.id === 'k-workstation-unlocked')){
+    inboxMessages.unshift({
+      id: 'k-workstation-unlocked', sender: 'K', subject: "Please don't let it reset",
+      date: getCurrentMailTimestamp(),
+      body: `You found it. Good.
+
+I've tried accessing the calibration sequence myself more times than I'd like to admit.
+
+Every time I get close, the system resets. 314 seconds. Always 314.
+
+But something strange happens after each reset. My session stays active in the logs. Sometimes it even records actions I haven't taken yet.
+
+I think the system recognises me now. It knows what I'm going to do before I do it.
+
+You, however, aren't in its records.
+
+I need you to get the machine running. Find out what Okabe was trying to reach.
+
+And if you see his account active, don't assume he's still there.
+
+- K`
+    });
+  }
+
+  localStorage.setItem(INBOX_K_WORKSTATION_UNLOCKED_KEY, 'true');
+  if(forceUnread){
+    const existingReadIds = getInboxReadIds().filter(id => id !== 'k-workstation-unlocked');
+    localStorage.setItem(INBOX_READ_KEY, JSON.stringify(existingReadIds.filter(id => !DEFAULT_INBOX_READ_IDS.includes(id))));
+  }
+
+  updateInboxIndicator();
+  const inbox = openWindows.inbox && openWindows.inbox.el;
+  const list = inbox && inbox.querySelector('#inbox-list');
+  if(list && activeMailFolder === 'inbox') list.innerHTML = renderMailRows('inbox');
+  const status = inbox && inbox.querySelector('.status-pane');
+  if(status && activeMailFolder === 'inbox') status.textContent = inboxMessages.length + ' message(s)';
+}
+
 function getInboxReadIds(){
   const existing = localStorage.getItem(INBOX_READ_KEY);
   if(!existing) return DEFAULT_INBOX_READ_IDS;
@@ -312,4 +352,7 @@ updateInboxIndicator();
 
 if(localStorage.getItem(INBOX_IMAGE_FOUND_KEY) === 'true'){
   addFoundImageMessage();
+}
+if(localStorage.getItem(INBOX_K_WORKSTATION_UNLOCKED_KEY) === 'true'){
+  addKWorkstationUnlockedMessage(false);
 }
