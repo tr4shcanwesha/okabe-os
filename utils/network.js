@@ -4,7 +4,7 @@
 
 const K_CONNECTION_KEY = 'okabe.k-workstation.connected';
 const EVIDENCE_UNLOCK_STATE_KEY = 'okabe.evidence.unlocked';
-const K_WORKSTATION_PASSWORD = 'okabe';
+const K_WORKSTATION_PASSWORD = 'OKABE';
 function connectKWorkstation(){
   if(localStorage.getItem(EVIDENCE_UNLOCK_STATE_KEY) !== 'true'){
     showMessageBox('K-WORKSTATION','Connection refused. It has been refused for a long time.','computer');
